@@ -35,6 +35,9 @@ services:
       - 80:80 # HTTP, required during acme challenge
       - 81:81 # DASHBOARD, local-only
       - 443:443/udp
+    depends_on:
+      check_config:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   wakapi:
@@ -44,6 +47,9 @@ services:
       - WAKAPI_PASSWORD_SALT=${WAKAPI_PASSWORD_SALT}
     volumes:
       - wakapi-data:/data
+    depends_on:
+      check_config:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   authelia:
@@ -64,7 +70,23 @@ services:
       - "./age.key:/root/.config/sops/age/keys.txt"
       - "./secrets.enc.yml:/app/secrets.enc.yml"
       - "./authelia/config:/config"
+    depends_on:
+      check_config:
+        condition: service_completed_successfully
     restart: "unless-stopped"
+
+  check_config:
+    build:
+      context: ./check/
+      x-bake:
+        platforms:
+          - linux/amd64
+          - linux/arm64
+    image: inogai/check_config
+    container_name: check_config
+    volumes:
+      - ./:/mnt/app:ro
+    restart: "no"
 
 volumes:
   swag-config:
