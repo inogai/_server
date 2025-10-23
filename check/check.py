@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Basic configuration validation for the _server stack."""
+
 from __future__ import annotations
 
 import argparse
@@ -17,6 +18,9 @@ REQUIRED_FILES: tuple[Path, ...] = (
 )
 
 REQUIRED_ENV_KEYS: tuple[str, ...] = (
+    "PUID",
+    "PGID",
+    "TZ",
     "SWAG_DOMAIN",
     "SWAG_SUBDOMAINS",
     "WAKAPI_PASSWORD_SALT",
@@ -76,7 +80,11 @@ def parse_env(path: Path) -> dict[str, str]:
         key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip()
-        if value.startswith(("'", '"')) and value.endswith(("'", '"')) and len(value) >= 2:
+        if (
+            value.startswith(("'", '"'))
+            and value.endswith(("'", '"'))
+            and len(value) >= 2
+        ):
             value = value[1:-1]
         data[key] = value
     return data
@@ -147,7 +155,7 @@ def check_secrets(result: CheckResult, root: Path) -> None:
 def main(root: Path | None = None) -> int:
     if root is None:
         root = DEFAULT_ROOT
-    
+
     result = CheckResult()
     ensure_files(result, root)
     check_env(result, root)
@@ -175,5 +183,5 @@ if __name__ == "__main__":
     if not args.root.is_dir():
         print(f"[ERROR] Invalid root directory: {args.root}")
         sys.exit(1)
-    
+
     sys.exit(main(args.root))

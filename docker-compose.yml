@@ -12,9 +12,9 @@ services:
     cap_add:
       - NET_ADMIN
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Etc/UTC
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
       - URL=${SWAG_DOMAIN}
       - VALIDATION=http
       - SUBDOMAINS=${SWAG_SUBDOMAINS}
@@ -44,6 +44,9 @@ services:
     image: ghcr.io/muety/wakapi:latest
     container_name: wakapi
     environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
       - WAKAPI_PASSWORD_SALT=${WAKAPI_PASSWORD_SALT}
     volumes:
       - wakapi-data:/data
@@ -63,8 +66,9 @@ services:
     image: "inogai/authelia:latest"
     container_name: "authelia"
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
       - DOMAIN=${SWAG_DOMAIN}
     volumes:
       - "./age.key:/root/.config/sops/age/keys.txt"
@@ -84,6 +88,10 @@ services:
           - linux/arm64
     image: inogai/check_config
     container_name: check_config
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}=value
     volumes:
       - ./:/mnt/app:ro
     restart: "no"
