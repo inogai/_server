@@ -6,6 +6,7 @@ on:
 jobs:
   bake:
     runs-on: ubuntu-latest
+    environment: build
     steps:
       -
         name: Login to DockerHub
