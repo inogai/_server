@@ -46,6 +46,26 @@ services:
       - wakapi-data:/data
     restart: unless-stopped
 
+  authelia:
+    build:
+      context: ./authelia/
+      x-bake:
+        platforms:
+          - linux/amd64
+          - linux/arm64
+
+    image: "inogai/authelia:latest"
+    container_name: "authelia"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - DOMAIN=${SWAG_DOMAIN}
+    volumes:
+      - "./age.key:/root/.config/sops/age/keys.txt"
+      - "./secrets.enc.yml:/app/secrets.enc.yml"
+      - "./authelia/config:/config"
+    restart: "unless-stopped"
+
 volumes:
   swag-config:
   wakapi-data:

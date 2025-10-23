@@ -1,0 +1,4 @@
+.env
+secrets.enc.yml
+secrets.yml
+age.key
