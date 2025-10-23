@@ -1,0 +1,51 @@
+services:
+  swag:
+    build:
+      context: ./swag/
+      x-bake:
+        platforms:
+          - linux/amd64
+          - linux/arm64
+
+    image: inogai/swag
+    container_name: swag
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - URL=${SWAG_DOMAIN}
+      - VALIDATION=http
+      - SUBDOMAINS=${SWAG_SUBDOMAINS}
+      - CERTPROVIDER= #optional
+      - DNSPLUGIN=cloudflare #optional
+      - PROPAGATION= #optional
+      - EMAIL= #optional
+      - ONLY_SUBDOMAINS=false #optional
+      - EXTRA_DOMAINS= #optional
+      - STAGING=false #optional
+      - DISABLE_F2B= #optional
+      - SWAG_AUTORELOAD= #optional
+      - DOCKER_MODS=linuxserver/mods:swag-dashboard
+    volumes:
+      - swag-config:/config
+    ports:
+      - 443:443 # HTTPS
+      - 80:80 # HTTP, required during acme challenge
+      - 81:81 # DASHBOARD, local-only
+      - 443:443/udp
+    restart: unless-stopped
+
+  wakapi:
+    image: ghcr.io/muety/wakapi:latest
+    container_name: wakapi
+    environment:
+      - WAKAPI_PASSWORD_SALT=${WAKAPI_PASSWORD_SALT}
+    volumes:
+      - wakapi-data:/data
+    restart: unless-stopped
+
+volumes:
+  swag-config:
+  wakapi-data:
